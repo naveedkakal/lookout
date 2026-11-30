@@ -79,6 +79,16 @@ elif [[ "${1:-}" == "--run" ]]; then
     fi
     open "$APP_BUNDLE"
     echo "Launched $APP_NAME"
+elif [[ "${1:-}" == "--dmg" ]]; then
+    DMG_PATH="$DIST_DIR/${APP_NAME}.dmg"
+    DMG_STAGING="$DIST_DIR/dmg-staging"
+    rm -rf "$DMG_STAGING" "$DMG_PATH"
+    mkdir -p "$DMG_STAGING"
+    cp -R "$APP_BUNDLE" "$DMG_STAGING/$APP_NAME.app"
+    ln -s /Applications "$DMG_STAGING/Applications"
+    hdiutil create -volname "$APP_NAME" -srcfolder "$DMG_STAGING" -ov -format UDZO "$DMG_PATH" >/dev/null
+    rm -rf "$DMG_STAGING"
+    echo "DMG created: $DMG_PATH"
 elif [[ "${1:-}" == "--release" ]]; then
     VERSION="0.1.0"
     ARCH="$(uname -m)"
