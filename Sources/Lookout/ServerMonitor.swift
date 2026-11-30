@@ -117,6 +117,7 @@ final class ServerMonitor {
             selectedAgent = nil
         } else {
             selectedAgent = source
+            selectedFilter = .all
         }
     }
 

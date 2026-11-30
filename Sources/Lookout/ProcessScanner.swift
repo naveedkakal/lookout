@@ -230,16 +230,13 @@ struct ProcessScanner: Sendable {
             // Only track tasks tied to agents, terminals, or orphaned dev processes
             guard source.isAgent || source == .terminal || isOrphaned else { continue }
 
-            // Skip the agent CLI process itself (only track things it spawned)
-            if matchAgentTool(commandLine: proc.commandLine, execName: proc.executableName) != nil {
+            // Skip the agent CLI binary itself (only track child processes it spawned)
+            if isAgentCLIProcess(commandLine: proc.commandLine, execName: proc.executableName) {
                 continue
             }
 
             let matchesDevKeyword = Self.devTaskKeywords.contains(where: { cmd.contains($0) })
-            let uptime = parseElapsedSeconds(proc.etime)
-            let isLongRunningAgentJob = source.isAgent && uptime >= 10
-
-            if matchesDevKeyword || isLongRunningAgentJob {
+            if matchesDevKeyword || source.isAgent {
                 matched.insert(pid)
             }
         }
@@ -514,6 +511,19 @@ struct ProcessScanner: Sendable {
         }
 
         return nil
+    }
+
+    private func isAgentCLIProcess(commandLine: String, execName: String) -> Bool {
+        let lowerExec = execName.lowercased()
+        let lowerCmd = commandLine.lowercased()
+        if lowerExec == "claude" || lowerExec == "codex" || lowerExec == "agy" || lowerExec == "antigravity" {
+            return true
+        }
+        // Node-wrapped Claude Code or Codex CLI entrypoints
+        if lowerExec == "node" && (lowerCmd.contains("@anthropic-ai/claude-code") || lowerCmd.contains("@openai/codex")) {
+            return true
+        }
+        return false
     }
 
     private func isTerminalEmulator(commandLine: String, execName: String) -> Bool {
