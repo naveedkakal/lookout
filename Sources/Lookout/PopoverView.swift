@@ -146,11 +146,6 @@ struct PopoverView: View {
                             Text("\(item.count)")
                                 .font(.system(size: 10, weight: .bold, design: .monospaced))
                                 .foregroundStyle(isSelected ? .primary : .secondary)
-                            if isSelected {
-                                Image(systemName: "xmark")
-                                    .font(.system(size: 8, weight: .bold))
-                                    .foregroundStyle(.secondary)
-                            }
                         }
                         .fixedSize()
                         .padding(.horizontal, 7)
