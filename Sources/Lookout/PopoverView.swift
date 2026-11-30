@@ -306,7 +306,7 @@ struct PopoverView: View {
 
                 Text(
                     monitor.searchText.isEmpty
-                        ? "Servers started by Claude, Codex, Antigravity, or WezTerm will show up here automatically."
+                        ? "Servers started by Claude, Codex, Antigravity, or your terminal will show up here automatically."
                         : "Try clearing your search or switching filters."
                 )
                 .font(.system(size: 11.5))

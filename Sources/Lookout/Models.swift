@@ -5,7 +5,7 @@ enum AgentSource: String, CaseIterable, Identifiable, Sendable, Hashable {
     case claude = "Claude"
     case codex = "Codex"
     case antigravity = "Antigravity"
-    case wezterm = "WezTerm"
+    case terminal = "Terminal"
     case orphaned = "Orphaned"
     case other = "Local"
     case system = "System"
@@ -17,7 +17,7 @@ enum AgentSource: String, CaseIterable, Identifiable, Sendable, Hashable {
         case .claude: return "sparkle"
         case .codex: return "chevron.left.forwardslash.chevron.right"
         case .antigravity: return "atom"
-        case .wezterm: return "terminal.fill"
+        case .terminal: return "terminal.fill"
         case .orphaned: return "exclamationmark.triangle.fill"
         case .other: return "cpu"
         case .system: return "gearshape.fill"
@@ -29,7 +29,7 @@ enum AgentSource: String, CaseIterable, Identifiable, Sendable, Hashable {
         case .claude: return Color(red: 0.93, green: 0.56, blue: 0.36)      // warm coral/terracotta
         case .codex: return Color(red: 0.32, green: 0.82, blue: 0.65)       // emerald mint
         case .antigravity: return Color(red: 0.45, green: 0.62, blue: 1.0)  // electric cobalt
-        case .wezterm: return Color(red: 0.72, green: 0.54, blue: 0.98)     // soft violet
+        case .terminal: return Color(red: 0.72, green: 0.54, blue: 0.98)     // soft violet
         case .orphaned: return Color(red: 0.98, green: 0.72, blue: 0.24)    // amber warning
         case .other: return Color(red: 0.58, green: 0.65, blue: 0.74)       // cool slate
         case .system: return Color.secondary
@@ -49,7 +49,7 @@ enum AgentSource: String, CaseIterable, Identifiable, Sendable, Hashable {
         case .claude: return 1
         case .codex: return 2
         case .antigravity: return 3
-        case .wezterm: return 4
+        case .terminal: return 4
         case .other: return 5
         case .system: return 6
         }

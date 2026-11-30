@@ -50,6 +50,7 @@ struct ProcessScanner: Sendable {
         "vim", "nvim", "vi", "nano", "emacs", "hx", "helix",
         "ps", "lsof", "top", "htop", "btop", "watch", "sleep",
         "wezterm", "wezterm-gui", "wezterm-mux-server",
+        "ghostty", "iterm2", "itermserver", "terminal", "warp", "kitty", "alacritty", "hyper",
         "claude", "codex", "agy", "antigravity", "Lookout"
     ]
 
@@ -226,8 +227,8 @@ struct ProcessScanner: Sendable {
             let chain = buildAncestorChain(startingAt: pid, table: table)
             let (source, isOrphaned) = attributeSource(proc: proc, chain: chain, isSystem: false)
 
-            // Only track tasks tied to agents, WezTerm, or orphaned dev processes
-            guard source.isAgent || source == .wezterm || isOrphaned else { continue }
+            // Only track tasks tied to agents, terminals, or orphaned dev processes
+            guard source.isAgent || source == .terminal || isOrphaned else { continue }
 
             // Skip the agent CLI process itself (only track things it spawned)
             if matchAgentTool(commandLine: proc.commandLine, execName: proc.executableName) != nil {
@@ -473,11 +474,10 @@ struct ProcessScanner: Sendable {
             }
         }
 
-        // Second pass: check WezTerm
+        // Second pass: check common macOS terminal emulators & multiplexers
         for ancestor in chain {
-            let lower = ancestor.commandLine.lowercased()
-            if lower.contains("wezterm") {
-                return (.wezterm, false)
+            if isTerminalEmulator(commandLine: ancestor.commandLine, execName: ancestor.executableName) {
+                return (.terminal, false)
             }
         }
 
@@ -514,6 +514,29 @@ struct ProcessScanner: Sendable {
         }
 
         return nil
+    }
+
+    private func isTerminalEmulator(commandLine: String, execName: String) -> Bool {
+        let lowerCmd = commandLine.lowercased()
+        let lowerExec = execName.lowercased()
+
+        let terminalTokens = [
+            "wezterm", "ghostty", "iterm", "terminal.app", "warp.app",
+            "kitty", "alacritty", "hyper.app", "rio.app", "tabby.app"
+        ]
+        if terminalTokens.contains(where: { lowerCmd.contains($0) }) {
+            return true
+        }
+        if lowerExec == "tmux" || lowerExec == "screen" || lowerExec == "terminal" {
+            return true
+        }
+        // IDE integrated terminals (VS Code, Cursor, Zed)
+        if lowerCmd.contains("visual studio code.app")
+            || lowerCmd.contains("cursor.app")
+            || lowerCmd.contains("zed.app") {
+            return true
+        }
+        return false
     }
 
     private func isKnownBackgroundService(_ commandLine: String, execName: String) -> Bool {
