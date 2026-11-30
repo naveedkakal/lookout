@@ -112,6 +112,16 @@ final class ServerMonitor {
         return String(format: "%.0f MB", totalMemoryMB)
     }
 
+    var sourceCounts: [AgentSessionCount] {
+        var counts: [AgentSource: Int] = [:]
+        for server in visibleBaseServers {
+            counts[server.source, default: 0] += 1
+        }
+        return counts
+            .map { AgentSessionCount(source: $0.key, count: $0.value) }
+            .sorted { $0.source.sortPriority < $1.source.sortPriority }
+    }
+
     func toggleAgentFilter(_ source: AgentSource) {
         if selectedAgent == source {
             selectedAgent = nil

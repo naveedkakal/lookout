@@ -8,7 +8,7 @@ struct PopoverView: View {
     var body: some View {
         VStack(spacing: 0) {
             headerBar
-            if !monitor.snapshot.activeAgents.isEmpty {
+            if !monitor.sourceCounts.isEmpty {
                 activeAgentsStrip
             }
             filterAndSearchBar
@@ -121,57 +121,58 @@ struct PopoverView: View {
     // MARK: - Active Agents Strip
 
     private var activeAgentsStrip: some View {
-        HStack(spacing: 6) {
-            Text("SESSIONS")
-                .font(.system(size: 9.5, weight: .bold))
-                .foregroundStyle(.tertiary)
-                .tracking(0.6)
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 6) {
+                Text("SOURCES")
+                    .font(.system(size: 9.5, weight: .bold))
+                    .foregroundStyle(.tertiary)
+                    .tracking(0.6)
 
-            ForEach(monitor.snapshot.activeAgents) { item in
-                let isSelected = monitor.selectedAgent == item.source
-                let isDimmed = monitor.selectedAgent != nil && !isSelected
+                ForEach(monitor.sourceCounts) { item in
+                    let isSelected = monitor.selectedAgent == item.source
+                    let isDimmed = monitor.selectedAgent != nil && !isSelected
 
-                Button {
-                    withAnimation(.snappy(duration: 0.18)) {
-                        monitor.toggleAgentFilter(item.source)
-                    }
-                } label: {
-                    HStack(spacing: 4) {
-                        Circle()
-                            .fill(item.source.accentColor)
-                            .frame(width: 6, height: 6)
-                        Text(item.source.rawValue)
-                            .font(.system(size: 10.5, weight: isSelected ? .semibold : .medium))
-                        Text("\(item.count)")
-                            .font(.system(size: 10, weight: .bold, design: .monospaced))
-                            .foregroundStyle(isSelected ? .primary : .secondary)
-                        if isSelected {
-                            Image(systemName: "xmark")
-                                .font(.system(size: 8, weight: .bold))
-                                .foregroundStyle(.secondary)
+                    Button {
+                        withAnimation(.snappy(duration: 0.18)) {
+                            monitor.toggleAgentFilter(item.source)
                         }
-                    }
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, 3)
-                    .background(
-                        item.source.accentColor.opacity(isSelected ? 0.24 : 0.10),
-                        in: Capsule()
-                    )
-                    .overlay(
-                        Capsule().strokeBorder(
-                            isSelected ? item.source.accentColor.opacity(0.75) : Color.clear,
-                            lineWidth: 1
+                    } label: {
+                        HStack(spacing: 4) {
+                            Circle()
+                                .fill(item.source.accentColor)
+                                .frame(width: 6, height: 6)
+                            Text(item.source.rawValue)
+                                .font(.system(size: 10.5, weight: isSelected ? .semibold : .medium))
+                            Text("\(item.count)")
+                                .font(.system(size: 10, weight: .bold, design: .monospaced))
+                                .foregroundStyle(isSelected ? .primary : .secondary)
+                            if isSelected {
+                                Image(systemName: "xmark")
+                                    .font(.system(size: 8, weight: .bold))
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        .fixedSize()
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 3)
+                        .background(
+                            item.source.accentColor.opacity(isSelected ? 0.24 : 0.10),
+                            in: Capsule()
                         )
-                    )
-                    .opacity(isDimmed ? 0.55 : 1.0)
+                        .overlay(
+                            Capsule().strokeBorder(
+                                isSelected ? item.source.accentColor.opacity(0.75) : Color.clear,
+                                lineWidth: 1
+                            )
+                        )
+                        .opacity(isDimmed ? 0.55 : 1.0)
+                    }
+                    .buttonStyle(.plain)
+                    .help(isSelected ? "Clear \(item.source.rawValue) filter" : "Filter by \(item.source.rawValue)")
                 }
-                .buttonStyle(.plain)
-                .help(isSelected ? "Clear \(item.source.rawValue) filter" : "Filter by \(item.source.rawValue)")
             }
-
-            Spacer()
+            .padding(.horizontal, 14)
         }
-        .padding(.horizontal, 14)
         .padding(.bottom, 8)
     }
 
