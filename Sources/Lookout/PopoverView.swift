@@ -29,7 +29,7 @@ struct PopoverView: View {
             Divider().opacity(0.35)
             footerBar
         }
-        .frame(width: 430, height: 520)
+        .frame(width: 460, height: 530)
         .background(.ultraThinMaterial)
         .onAppear {
             monitor.isPopoverOpen = true
@@ -42,8 +42,8 @@ struct PopoverView: View {
     // MARK: - Header
 
     private var headerBar: some View {
-        HStack(spacing: 10) {
-            HStack(spacing: 7) {
+        HStack(spacing: 8) {
+            HStack(spacing: 6) {
                 Image(systemName: "scope")
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(.primary)
@@ -51,27 +51,30 @@ struct PopoverView: View {
                 Text("Lookout")
                     .font(.system(size: 15, weight: .bold))
             }
+            .fixedSize()
 
             HStack(spacing: 5) {
                 Text("\(monitor.portCount) \(monitor.portCount == 1 ? "port" : "ports")")
-                    .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                    .font(.system(size: 10.5, weight: .semibold, design: .monospaced))
                 if monitor.taskCount > 0 {
                     Text("·")
                         .foregroundStyle(.tertiary)
                     Text("\(monitor.taskCount) \(monitor.taskCount == 1 ? "task" : "tasks")")
-                        .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                        .font(.system(size: 10.5, weight: .semibold, design: .monospaced))
                 }
                 Text("·")
                     .foregroundStyle(.tertiary)
                 Text(monitor.formattedTotalMemory)
-                    .font(.system(size: 11, weight: .medium, design: .monospaced))
+                    .font(.system(size: 10.5, weight: .medium, design: .monospaced))
                     .foregroundStyle(.secondary)
             }
+            .lineLimit(1)
+            .fixedSize()
             .padding(.horizontal, 8)
-            .padding(.vertical, 3)
+            .padding(.vertical, 3.5)
             .background(Color.primary.opacity(0.06), in: Capsule())
 
-            Spacer()
+            Spacer(minLength: 4)
 
             if monitor.orphanCount > 0 {
                 Button {
@@ -79,17 +82,19 @@ struct PopoverView: View {
                 } label: {
                     HStack(spacing: 4) {
                         Image(systemName: "trash")
-                            .font(.system(size: 10, weight: .semibold))
-                        Text("Kill \(monitor.orphanCount) Orphan\(monitor.orphanCount == 1 ? "" : "s")")
+                            .font(.system(size: 9.5, weight: .semibold))
+                        Text("Kill \(monitor.orphanCount)")
                             .font(.system(size: 10.5, weight: .semibold))
                     }
+                    .lineLimit(1)
+                    .fixedSize()
                     .foregroundStyle(AgentSource.orphaned.accentColor)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
                     .background(AgentSource.orphaned.accentColor.opacity(0.15), in: Capsule())
                 }
                 .buttonStyle(.plain)
-                .help("Terminate all orphaned servers")
+                .help("Terminate all \(monitor.orphanCount) orphaned server\(monitor.orphanCount == 1 ? "" : "s")")
             }
 
             Button {
