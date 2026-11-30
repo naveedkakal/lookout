@@ -8,6 +8,7 @@ import AppKit
 final class ServerMonitor {
     var snapshot: ScannerSnapshot = .empty
     var selectedFilter: ServerFilter = .all
+    var selectedAgent: AgentSource? = nil
     var searchText: String = ""
     var showSystemProcesses: Bool = false
     var expandedPID: Int32? = nil
@@ -55,6 +56,9 @@ final class ServerMonitor {
 
     var filteredServers: [ListeningServer] {
         let base = visibleBaseServers.filter { server in
+            if let agent = selectedAgent, server.source != agent {
+                return false
+            }
             switch selectedFilter {
             case .all: return true
             case .ports: return server.kind == .port
@@ -108,13 +112,25 @@ final class ServerMonitor {
         return String(format: "%.0f MB", totalMemoryMB)
     }
 
+    func toggleAgentFilter(_ source: AgentSource) {
+        if selectedAgent == source {
+            selectedAgent = nil
+        } else {
+            selectedAgent = source
+        }
+    }
+
     func count(for filter: ServerFilter) -> Int {
+        let pool = selectedAgent.map { agent in
+            visibleBaseServers.filter { $0.source == agent }
+        } ?? visibleBaseServers
+
         switch filter {
-        case .all: return visibleBaseServers.count
-        case .ports: return visibleBaseServers.filter { $0.kind == .port }.count
-        case .tasks: return visibleBaseServers.filter { $0.kind == .task }.count
-        case .agents: return visibleBaseServers.filter { $0.source.isAgent }.count
-        case .orphans: return visibleBaseServers.filter { $0.isOrphaned || $0.isStale }.count
+        case .all: return pool.count
+        case .ports: return pool.filter { $0.kind == .port }.count
+        case .tasks: return pool.filter { $0.kind == .task }.count
+        case .agents: return pool.filter { $0.source.isAgent }.count
+        case .orphans: return pool.filter { $0.isOrphaned || $0.isStale }.count
         }
     }
 

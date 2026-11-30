@@ -123,19 +123,45 @@ struct PopoverView: View {
                 .tracking(0.6)
 
             ForEach(monitor.snapshot.activeAgents) { item in
-                HStack(spacing: 4) {
-                    Circle()
-                        .fill(item.source.accentColor)
-                        .frame(width: 6, height: 6)
-                    Text(item.source.rawValue)
-                        .font(.system(size: 10.5, weight: .medium))
-                    Text("\(item.count)")
-                        .font(.system(size: 10, weight: .bold, design: .monospaced))
-                        .foregroundStyle(.secondary)
+                let isSelected = monitor.selectedAgent == item.source
+                let isDimmed = monitor.selectedAgent != nil && !isSelected
+
+                Button {
+                    withAnimation(.snappy(duration: 0.18)) {
+                        monitor.toggleAgentFilter(item.source)
+                    }
+                } label: {
+                    HStack(spacing: 4) {
+                        Circle()
+                            .fill(item.source.accentColor)
+                            .frame(width: 6, height: 6)
+                        Text(item.source.rawValue)
+                            .font(.system(size: 10.5, weight: isSelected ? .semibold : .medium))
+                        Text("\(item.count)")
+                            .font(.system(size: 10, weight: .bold, design: .monospaced))
+                            .foregroundStyle(isSelected ? .primary : .secondary)
+                        if isSelected {
+                            Image(systemName: "xmark")
+                                .font(.system(size: 8, weight: .bold))
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 3)
+                    .background(
+                        item.source.accentColor.opacity(isSelected ? 0.24 : 0.10),
+                        in: Capsule()
+                    )
+                    .overlay(
+                        Capsule().strokeBorder(
+                            isSelected ? item.source.accentColor.opacity(0.75) : Color.clear,
+                            lineWidth: 1
+                        )
+                    )
+                    .opacity(isDimmed ? 0.55 : 1.0)
                 }
-                .padding(.horizontal, 7)
-                .padding(.vertical, 3)
-                .background(item.source.accentColor.opacity(0.10), in: Capsule())
+                .buttonStyle(.plain)
+                .help(isSelected ? "Clear \(item.source.rawValue) filter" : "Filter by \(item.source.rawValue)")
             }
 
             Spacer()
@@ -156,6 +182,9 @@ struct PopoverView: View {
                     Button {
                         withAnimation(.snappy(duration: 0.18)) {
                             monitor.selectedFilter = filter
+                            if filter == .all {
+                                monitor.selectedAgent = nil
+                            }
                         }
                     } label: {
                         HStack(spacing: 4) {
@@ -248,23 +277,38 @@ struct PopoverView: View {
 
     private var emptyState: some View {
         VStack(spacing: 8) {
-            Image(systemName: monitor.searchText.isEmpty ? "checkmark.seal" : "magnifyingglass")
+            Image(systemName: (monitor.searchText.isEmpty && monitor.selectedAgent == nil) ? "checkmark.seal" : "magnifyingglass")
                 .font(.system(size: 28, weight: .light))
                 .foregroundStyle(.tertiary)
 
-            Text(monitor.searchText.isEmpty ? "All quiet on your ports" : "No matching servers")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(.secondary)
+            if let agent = monitor.selectedAgent {
+                Text("No \(monitor.selectedFilter == .all ? "servers or tasks" : monitor.selectedFilter.rawValue.lowercased()) for \(agent.rawValue)")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.secondary)
 
-            Text(
-                monitor.searchText.isEmpty
-                    ? "Servers started by Claude, Codex, Antigravity, or WezTerm will show up here automatically."
-                    : "Try clearing your search or switching filters."
-            )
-            .font(.system(size: 11.5))
-            .foregroundStyle(.tertiary)
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: 260)
+                Button("Clear \(agent.rawValue) filter") {
+                    withAnimation(.snappy(duration: 0.18)) {
+                        monitor.selectedAgent = nil
+                    }
+                }
+                .font(.system(size: 11, weight: .medium))
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+            } else {
+                Text(monitor.searchText.isEmpty ? "All quiet on your ports" : "No matching servers")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.secondary)
+
+                Text(
+                    monitor.searchText.isEmpty
+                        ? "Servers started by Claude, Codex, Antigravity, or WezTerm will show up here automatically."
+                        : "Try clearing your search or switching filters."
+                )
+                .font(.system(size: 11.5))
+                .foregroundStyle(.tertiary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: 260)
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
