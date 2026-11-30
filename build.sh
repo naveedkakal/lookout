@@ -70,7 +70,13 @@ if [[ "${1:-}" == "--install" ]]; then
     cp -R "$APP_BUNDLE" "$TARGET"
     echo "Installed! Launch with: open \"$TARGET\""
 elif [[ "${1:-}" == "--run" ]]; then
-    pkill -x "$APP_NAME" 2>/dev/null || true
+    if pgrep -x "$APP_NAME" >/dev/null 2>&1; then
+        pkill -x "$APP_NAME" 2>/dev/null || true
+        for _ in {1..20}; do
+            pgrep -x "$APP_NAME" >/dev/null 2>&1 || break
+            sleep 0.1
+        done
+    fi
     open "$APP_BUNDLE"
     echo "Launched $APP_NAME"
 elif [[ "${1:-}" == "--release" ]]; then
