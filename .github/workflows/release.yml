@@ -33,7 +33,7 @@ jobs:
 
           ### Install
           1. Download **Lookout.dmg** and drag **Lookout.app** into **Applications**.
-          2. Until Apple notarization is wired up, clear the quarantine attribute once before opening:
+          2. Because this build is not Apple-notarized, clear macOS quarantine once before opening:
              \`\`\`bash
              xattr -cr /Applications/Lookout.app
              \`\`\`
